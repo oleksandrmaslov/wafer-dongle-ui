@@ -1,0 +1,39 @@
+@font-face { font-family: Geist; src: url(../fonts/geist.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+:root { color-scheme: dark; --bone: #f1eee6; --ash: #9a9fa5; --low: #6d7278; --melt: #ff4b14; --pad: clamp(16px, 2.4vw, 36px) }
+* { box-sizing: border-box; margin: 0; min-width: 0; -webkit-tap-highlight-color: transparent }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; color: var(--bone); font: 500 16px/1.3 Geist, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; touch-action: none; outline: 0 }
+.ready #stage { opacity: 1 }
+header, footer { position: fixed; left: 0; right: 0; padding: 0 calc(var(--pad) + env(safe-area-inset-right)) 0 calc(var(--pad) + env(safe-area-inset-left)); pointer-events: none }
+header { top: calc(env(safe-area-inset-top) + 10px); display: flex; justify-content: space-between; align-items: center; gap: 16px }
+footer { bottom: calc(env(safe-area-inset-bottom) + 12px) }
+h1 { font-size: 16px; font-weight: 600; line-height: 44px; white-space: nowrap }
+button { all: unset; box-sizing: border-box; pointer-events: auto; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--ash); white-space: nowrap; border-radius: 10px; transition: color .15s }
+button:hover { color: var(--bone) }
+button:active { color: var(--bone); transform: scale(.96) }
+button[aria-pressed=true], button.on, .near #actions button { color: var(--bone) }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: -4px }
+#actions { display: flex; gap: 6px; margin-right: -10px; opacity: 0; transition: opacity .6s .3s }
+.ready #actions, .ready #bar { opacity: 1 }
+#help { font-size: clamp(20px, 1.9vw, 27px); font-weight: 600; line-height: 1.2; min-height: 1.2em; letter-spacing: -.01em; transition: opacity .18s, transform .18s; font-variant-numeric: tabular-nums }
+#help.off { opacity: 0; transform: translateY(6px) }
+#bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 4px -10px 0; opacity: 0; transition: opacity .6s .3s }
+#faces { display: flex; overflow-x: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; overscroll-behavior-x: contain }
+#faces::-webkit-scrollbar { display: none }
+#faces button { flex: none }
+#finish { display: flex; flex: none }
+#finish button { padding: 0; position: relative }
+#finish button::before { content: ''; width: 24px; height: 24px; border-radius: 50%; transition: transform .25s cubic-bezier(.2, 1.6, .4, 1) }
+#finish button[aria-pressed=true]::before { transform: scale(1.32) }
+#finish [data-finish=nitride]::before { background: linear-gradient(150deg, #e0a050 4%, #c2623a 18%, #8a2a6a 38%, #4a1f86 58%, #1b1f6e 78%, #0d1030) }
+#finish [data-finish=bone]::before { background: #dcd7ca }
+#finish [data-finish=mineral]::before { background: #7f807c }
+#finish [data-finish=underfire]::before { background: linear-gradient(200deg, #17191c 45%, #7a1406 72%, #ff3a08) }
+#dial { position: fixed; right: 0; top: 17%; width: 52px; height: 148px; pointer-events: auto; touch-action: none; display: flex; justify-content: flex-end; align-items: center }
+#dial[hidden] { display: none }
+#dial i { width: 24px; height: 124px; border-radius: 10px 0 0 10px; background: linear-gradient(#000 0, #000a 14%, #0000 40%, #0000 58%, #000a 84%, #000), linear-gradient(90deg, #ff8a5e 0, #ff8a5e00 3px), repeating-linear-gradient(#ff6a38 0, #f2470f 2px, #e63f0b 8px, #5e1403 9px, #8c2407 13px, #ff6a38 14px); background-size: 100% 100%, 100% 100%, 100% 14px }
+.failed #actions, .failed #bar { display: none }
+@media (max-width: 859px) and (min-height: 500px) { #bar { flex-direction: column; align-items: stretch; gap: 0 } #finish { justify-content: flex-start; margin-left: -1px } }
+@media (max-width: 519px) { header { flex-wrap: wrap } #actions { gap: 0 } #plug { position: fixed; right: 6px; bottom: calc(env(safe-area-inset-bottom) + 12px) } #help { font-size: 21px } }
+@media (max-height: 499px) { header { top: 0 } footer { bottom: 0 } #help { font-size: 18px } #bar { margin-top: -4px } #dial { top: 16% } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important } }

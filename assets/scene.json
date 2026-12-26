@@ -1,0 +1,45 @@
+{
+  "about": "Millimetres, z up, the camera looks along +y. Read by the stage and by tools/mesh.py and tools/shadow.py: bake again after a change of place, turn, key or rim.",
+  "place": {
+    "dongle": [
+      -34,
+      0
+    ],
+    "mouse": [
+      60,
+      60
+    ]
+  },
+  "turn": {
+    "dongle": 7,
+    "mouse": 21
+  },
+  "key": [
+    [
+      -120,
+      260,
+      330
+    ],
+    240
+  ],
+  "rim": [
+    [
+      330,
+      120,
+      120
+    ],
+    70,
+    260
+  ],
+  "exposure": 0.6,
+  "boxes": [
+    {"name": "key", "at": [-120, 260, 330], "to": [0, 0, 15], "size": [240, 240], "power": 21, "colour": [1, 0.97, 0.93], "gloss": 1, "soft": 1, "desk": 1},
+    {"name": "rim", "at": [330, 120, 120], "to": [0, 0, 20], "size": [70, 260], "power": 33, "colour": [0.86, 0.95, 1], "gloss": 1, "soft": 1, "desk": 1},
+    {"name": "sky", "at": [60, -120, 760], "to": [0, 0, 20], "size": [620, 620], "power": 0.42, "colour": [0.9, 0.96, 1], "gloss": 1, "soft": 1, "desk": 0},
+    {"name": "west", "at": [-640, -420, 240], "to": [0, 0, 20], "size": [320, 320], "power": 0.72, "colour": [1, 0.95, 0.9], "gloss": 1, "soft": 0, "desk": 0},
+    {"name": "flank", "at": [-520, 120, 130], "to": [40, 40, 20], "size": [520, 210], "power": 2.0, "colour": [1, 0.92, 0.86], "gloss": 1, "soft": 0, "desk": 0},
+    {"name": "east", "at": [620, -300, 200], "to": [0, 0, 20], "size": [200, 200], "power": 0.6, "colour": [0.84, 0.93, 1], "gloss": 1, "soft": 0, "desk": 0},
+    {"name": "fill", "at": [-420, -260, 220], "to": [-40, 0, 10], "size": [300, 300], "power": 3.2, "colour": [0.8, 0.9, 1], "gloss": 0, "soft": 1, "desk": 1},
+    {"name": "top", "at": [40, -60, 420], "to": [20, 0, 0], "size": [160, 160], "power": 13.7, "colour": [1, 1, 1], "gloss": 0, "soft": 1, "desk": 1}
+  ]
+}

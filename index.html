@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WAFER dongle</title>
+<meta name="description" content="Interactive 3D demo of the WAFER dongle: a small touch display for a gaming mouse receiver, with a live light film that reacts to your finger.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff4d14'/%3E%3Crect x='5' y='6.5' width='22' height='19' rx='6.5' fill='%23050506'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="stage/page.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="stage" role="application" aria-label="The WAFER dongle and the Strike mouse on a dark desk. Press, hold or swipe the glass of the dongle."></canvas>
+<header>
+  <h1>WAFER dongle</h1>
+  <div id="actions"><button id="plug" type="button">Plug in the mouse</button><button id="closer" type="button">Closer</button><button id="sound" type="button" aria-pressed="false">Sound</button></div>
+</header>
+<footer>
+  <p id="help" role="status">Loading the dongle</p>
+  <div id="bar"><nav id="faces" aria-label="Faces" data-scroll></nav>
+  <div id="finish" role="group" aria-label="Finish"><button type="button" data-finish="nitride" aria-pressed="true" aria-label="Nitride, colour shift paint"></button><button type="button" data-finish="bone" aria-pressed="false" aria-label="Bone, warm white"></button><button type="button" data-finish="mineral" aria-pressed="false" aria-label="Mineral, matte grey"></button><button type="button" data-finish="underfire" aria-pressed="false" aria-label="Underfire, black with orange from below"></button></div></div>
+</footer>
+<div id="dial" role="spinbutton" tabindex="0" aria-label="Wheel" hidden><i></i></div>
+
+<script src="ds/tokens.js"></script><script src="ds/motion.js"></script><script src="ds/draw.js"></script><script src="ds/light.js"></script><script src="ds/dongle.js"></script>
+<script src="sound.js" onerror="this.remove()"></script>
+<script src="faces/start.js" onerror="this.remove()"></script><script src="faces/idle.js" onerror="this.remove()"></script><script src="faces/time.js" onerror="this.remove()"></script><script src="faces/strike.js" onerror="this.remove()"></script>
+<script src="faces/dpi.js" onerror="this.remove()"></script><script src="faces/click.js" onerror="this.remove()"></script><script src="faces/link.js" onerror="this.remove()"></script><script src="faces/music.js" onerror="this.remove()"></script>
+<script src="faces/pc.js" onerror="this.remove()"></script><script src="faces/game.js" onerror="this.remove()"></script><script src="faces/match.js" onerror="this.remove()"></script><script src="faces/timer.js" onerror="this.remove()"></script>
+<script src="faces/next.js" onerror="this.remove()"></script><script src="faces/volume.js" onerror="this.remove()"></script><script src="faces/faces.js" onerror="this.remove()"></script><script src="faces/edit.js" onerror="this.remove()"></script>
+<script src="tour.js" onerror="this.remove()"></script>
+<script type="module">
+// load with real progress, then start. Sizes are of the files as they lie here
+const files = { 'assets/wafer.txt': 1950376, 'lib/three.core.min.js': 389591, 'lib/three.module.min.js': 376189 }, all = Object.values(files).reduce((a, b) => a + b), got = {}, help = document.getElementById('help'), mb = n => (n / 1e6).toFixed(1)
+const tell = () => { if (!document.body.classList.contains('failed')) help.textContent = `Loading the dongle, ${mb(Math.min(all, Object.values(got).reduce((a, b) => a + b, 0)))} of ${mb(all)} MB` }
+const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} is missing`); got[path] = 0; if (!r.body) return r.arrayBuffer(); const rd = r.body.getReader(), parts = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[path] = n; tell() } const out = new Uint8Array(n); n = 0; for (const p of parts) { out.set(p, n); n += p.length } return out.buffer }
+const unpack = b => { const s = atob(new TextDecoder().decode(b)), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out.buffer } // the meshes travel as text, so that every visitor of a shared link gets them
+const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`${src} is missing`)); i.src = src })
+try {
+  if (!document.createElement('canvas').getContext('webgl2')) throw new Error('This demo needs WebGL 2, and this browser does not have it.')
+  const [mesh, scene, dongle, mouse] = await Promise.all([get('assets/wafer.txt').then(unpack), fetch('assets/scene.json').then(r => r.json()), picture('assets/shadow_dongle.png'), picture('assets/shadow_mouse.png'), get('lib/three.core.min.js'), get('lib/three.module.min.js')])
+  const { start } = await import('./stage/app.js'); await start({ scene, mesh, shades: { dongle, mouse } })
+} catch (e) { console.error(e); help.textContent = /WebGL/.test(e.message) ? e.message : 'The demo could not start. Load the page again.'; document.body.classList.add('failed') }
+</script>
+</body>
+</html>
