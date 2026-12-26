@@ -9,7 +9,9 @@ export const FINISH = { // row in the ramp, metal, roughness, coat
   mineral: { row: 2, look: [2, 0, .74, 0], ramp: [[0, '#8b8c88'], [1, '#8b8c88']] },
   underfire: { row: 3, look: [3, 0, .5, .1], ramp: [[0, '#0c0d0f'], [.3, '#1d0b0a'], [.6, '#7a1406'], [1, '#ff3a08']] },
 }
-const ORANGE = [.74, .036, .002], CABLE = [.024, .028, .032]
+const ORANGE = [.74, .036, .002], CABLE = [.024, .028, .032], STEEL = [.42, .44, .47]
+// the wheel has 36 equal grooves: turned by one of them it looks the same. So it only ever turns within one groove and its shade stays where the shell throws it. It rests at -2.5 or 2.5 degrees
+const groove = a => { const g = 10 * rad; return ((a - g / 4 + g / 2) % g + g) % g - g / 2 }
 // where the camera stands. w = width / height. Angles in degrees, millimetres. tall = the height of the picture at the place it looks at. x, y: place of that point on screen, 0 to 1
 const VIEWS = [
   { w: .46, at: [-34, -12, 10], turn: 4, down: 40, tall: 162, fov: 17, x: .47, y: .378, low: [148, 260], mouse: [-9, -101], lead: [330, 2, 12, 366] },
@@ -47,7 +49,7 @@ export class Stage {
     const body = this.body = new T.Group(); M.add(body); add('shell', paint(0), body); add('tub', plain(ORANGE, [.45, 0], 0), body); this.keysU = new T.Vector2(); const keys = add('keys', plain(ORANGE, [.36, .25], 0), body); keys.material.uniforms.uKeys = { value: this.keysU }
     this.plates = [-1, 1].map(s => { const h = new T.Group(), i = new T.Group(); h.position.set(0, -14.5, 32); i.position.set(0, 14.5, -32); if (s < 0) i.scale.x = -1; h.add(i); body.add(h); add('click_right', paint(0), i); return h })
     this.wheel = new T.Group(); this.wheel.position.set(0, 37.683, 15.054); const wi = new T.Group(); wi.position.set(0, -37.683, -15.054); this.wheel.add(wi); body.add(this.wheel); add('wheel', plain(ORANGE, [.36, .25], 0), wi)
-    this.plugG = new T.Group(); this.scene.add(this.plugG); this.plugM = add('d_usb_c_plug', plain(CABLE, [.5, 0], 0), this.plugG); this.plugM.scale.y = .66; this.plugM.position.set(0, -50.25 * .66, -10.63) // origin of the group: its tip, on its axis
+    this.plugG = new T.Group(); this.scene.add(this.plugG); this.plugM = add('plug', plain(CABLE, [.5, 0], 0), this.plugG); add('tip', plain(STEEL, [.3, .5], 0), this.plugG).position.set(0, -50.25, -10.63); this.plugM.scale.y = .66; this.plugM.position.set(0, -50.25 * .66, -10.63) // origin of the group: its tip, on its axis
     this.plugS = new T.Mesh(new T.PlaneGeometry(26, 44), new T.RawShaderMaterial({ glslVersion: T.GLSL3, uniforms: { uDark: { value: 0 } }, vertexShader: S.spotVS, fragmentShader: S.spotFS, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, blendEquation: T.AddEquation })); this.plugS.renderOrder = 6; this.plugS.frustumCulled = false; this.scene.add(this.plugS)
     // ---- desk
     const dg = this.deskGrid(); const tex = (img, o = {}) => { const t = new T.Texture(img); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; Object.assign(t, o); t.needsUpdate = true; return t }
@@ -123,7 +125,7 @@ export class Stage {
     this.mx.to = clamp(m.x, -1.3, 1.3) * 12 * sm; this.my.to = clamp(-m.y, -1.3, 1.3) * 8 * sm; const vx0 = this.mx.v, vy0 = this.my.v; this.mx.step(dt); this.my.step(dt); const ax = clamp((this.mx.v - vx0) / dt, -6000, 6000), ay = clamp((this.my.v - vy0) / dt, -6000, 6000)
     this.yaw.v += (-ax * .0011 - ay * .0003) * dt * 6; this.roll.v += ax * .0009 * dt * 6; this.yaw.step(dt); this.roll.step(dt); this.yaw.x = clamp(this.yaw.x, -.09, .09); this.roll.x = clamp(this.roll.x, -.02, .02); this.nudge.step(dt)
     this.press[0].to = m.left ? 1 : 0; this.press[1].to = m.right ? 1 : 0; this.press.forEach((s, i) => { s.step(dt); this.plates[i].rotation.x = -clamp(s.x, -.25, 1.2) * 1.2 * rad }); this.keyS.forEach((s, i) => { s.to = this.keyDown[i] ? 1 : 0; s.step(dt) }); this.keysU.set(this.keyS[0].x * .7 + 1e-5, this.keyS[1].x * .7)
-    this.turn.step(dt); this.wheel.rotation.x = this.turn.x; this.lookx.to = clamp(m.x, -1, 1); this.looky.to = clamp(m.y, -1, 1); this.lookx.step(dt); this.looky.step(dt); this.close.step(dt)
+    this.turn.step(dt); this.wheel.rotation.x = groove(this.turn.x); this.lookx.to = clamp(m.x, -1, 1); this.looky.to = clamp(m.y, -1, 1); this.lookx.step(dt); this.looky.step(dt); this.close.step(dt)
     if (this.front) { const f = this.front; f.t += dt; const far = 12 + Math.hypot(this.view.mouse[0] - this.def.place.dongle[0], this.view.mouse[1] - this.def.place.dongle[1]) + 105, q = f.t / 1.55; this.paint.uFront.value = -14 + (q * .55 + q * q * .45) * (far + 14); if (this.paint.uFront.value > far + 14) { this.paint.uFront.value = 999; this.paint.uOld.value.copy(this.paint.uNew.value); this.front = null } }
     // the eye adapts: the brighter the display, the darker the room
     const id = d.cur?.id; this.mood = id === 'idle' ? .5 : id === 'time' ? .86 : 1; this.room.to = this.mood * (1 - .55 * W.smooth(.45, 1.3, this.lum)); this.room.step(dt); this.u.uRoom.value = Math.max(0, this.room.x) * this.def.exposure

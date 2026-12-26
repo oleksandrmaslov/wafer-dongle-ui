@@ -33,7 +33,7 @@
 <script src="tour.js" onerror="this.remove()"></script>
 <script type="module">
 // load with real progress, then start. Sizes are of the files as they lie here
-const files = { 'assets/wafer.txt': 1950376, 'lib/three.core.min.js': 389591, 'lib/three.module.min.js': 376189 }, all = Object.values(files).reduce((a, b) => a + b), got = {}, help = document.getElementById('help'), mb = n => (n / 1e6).toFixed(1)
+const files = { 'assets/wafer.txt': 2101472, 'lib/three.core.min.js': 389591, 'lib/three.module.min.js': 376189 }, all = Object.values(files).reduce((a, b) => a + b), got = {}, help = document.getElementById('help'), mb = n => (n / 1e6).toFixed(1)
 const tell = () => { if (!document.body.classList.contains('failed')) help.textContent = `Loading the dongle, ${mb(Math.min(all, Object.values(got).reduce((a, b) => a + b, 0)))} of ${mb(all)} MB` }
 const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} is missing`); got[path] = 0; if (!r.body) return r.arrayBuffer(); const rd = r.body.getReader(), parts = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[path] = n; tell() } const out = new Uint8Array(n); n = 0; for (const p of parts) { out.set(p, n); n += p.length } return out.buffer }
 const unpack = b => { const s = atob(new TextDecoder().decode(b)), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out.buffer } // the meshes travel as text, so that every visitor of a shared link gets them
